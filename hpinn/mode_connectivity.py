@@ -1,4 +1,3 @@
-import wandb
 import argparse
 import sys
 import traceback
@@ -8,8 +7,6 @@ import numpy as np
 import math
 import copy
 
-from src.train_utils import *
-from src.models import PINN
 from collections import OrderedDict
 
 def main():

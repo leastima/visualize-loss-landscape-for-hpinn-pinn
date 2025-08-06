@@ -1,0 +1,2 @@
+seed = 0, --beta = 1, --N_f = 100, z = {'Error u rel: ': 0.001604869, 'Training loss: ': 1.659133e-07}
+z_values: {'Error u rel: ': array([[0.00160487]]), 'Training loss: ': array([[1.659133e-07]])}

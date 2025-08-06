@@ -10,7 +10,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--system', type=str, default='convection', help='System to study.')
 parser.add_argument('--seed', type=int, default=0, help='Random initialization.')
 parser.add_argument('--collocation_seed', type=int, default=0, help='Random initialization.')
-parser.add_argument('--N_f', type=int, default=100)
+parser.add_argument('--N_f', type=int, default=1000)
 parser.add_argument('--lr', type=float, default=1.0)
 parser.add_argument('--xgrid', type=int, default=256)
 parser.add_argument('--nt', type=int, default=100)
@@ -101,17 +101,6 @@ geom = dde.geometry.Interval(0, 2 * np.pi)
 timedomain = dde.geometry.TimeDomain(0, 1)
 geomtime = dde.geometry.GeometryXTime(geom, timedomain)
 
-# 定义数据对象
-data = dde.data.TimePDE(
-    geomtime,
-    pde,
-    [],
-    num_domain=args.N_f,
-    num_initial=args.xgrid,
-    num_boundary=args.nt * 2,
-    solution=None
-)
-
 # 定义初始条件函数
 def initial_condition(x):
     return np.sin(x[:, 0:1])  # u(0,x) = sin(x)
@@ -121,7 +110,7 @@ data = dde.data.TimePDE(
     geomtime,
     pde,
     [
-        dde.icbc.IC(geomtime, initial_condition, lambda _, on_initial: on_initial),  # 初始条件
+        # dde.icbc.IC(geomtime, initial_condition, lambda _, on_initial: on_initial),  # 初始条件
         dde.icbc.PeriodicBC(geomtime, 0, lambda x, _: np.isclose(x[0], 0)),  # 周期性边界
     ],
     num_domain=args.N_f,

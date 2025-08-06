@@ -1,14 +1,75 @@
 import torch
 
-from torch import NN
-from .. import initializers
+# from torch import NN
+# from .. import initializers
 # from ... import config
+
+class NN(torch.nn.Module):
+    """Base class for all neural network modules."""
+
+    def __init__(self):
+        super().__init__()
+        self.regularizer = None
+        self._auxiliary_vars = None
+        self._input_transform = None
+        self._output_transform = None
+
+    @property
+    def auxiliary_vars(self):
+        """Tensors: Any additional variables needed."""
+        return self._auxiliary_vars
+
+    @auxiliary_vars.setter
+    def auxiliary_vars(self, value):
+        self._auxiliary_vars = value
+
+    def apply_feature_transform(self, transform):
+        """Compute the features by appling a transform to the network inputs, i.e.,
+        features = transform(inputs). Then, outputs = network(features).
+        """
+        self._input_transform = transform
+
+    def apply_output_transform(self, transform):
+        """Apply a transform to the network outputs, i.e.,
+        outputs = transform(inputs, outputs).
+        """
+        self._output_transform = transform
+
+    def num_trainable_parameters(self):
+        """Evaluate the number of trainable parameters for the NN."""
+        return sum(v.numel() for v in self.parameters() if v.requires_grad)
 
 
 def linear(x):
     return x
 
-def get(identifier):
+def initializer_dict_torch():
+    return {
+        "Glorot normal": torch.nn.init.xavier_normal_,
+        "Glorot uniform": torch.nn.init.xavier_uniform_,
+        "He normal": torch.nn.init.kaiming_normal_,
+        "He uniform": torch.nn.init.kaiming_uniform_,
+        "zeros": torch.nn.init.zeros_,
+    }
+
+INITIALIZER_DICT = initializer_dict_torch()
+
+def init_get(identifier):
+    """Retrieve an initializer by the identifier.
+
+    Args:
+        identifier: String that contains the initializer name or an initializer
+            function.
+
+    Returns:
+        Initializer instance base on the input identifier.
+    """
+    if isinstance(identifier, str):
+        return INITIALIZER_DICT[identifier]
+    if callable(identifier):
+        return identifier
+
+def activation_get(identifier):
     """Returns function.
 
     Args:
@@ -30,7 +91,7 @@ def get(identifier):
             # "silu": bkd.silu,
             # "sin": bkd.sin,
             # "swish": bkd.silu,
-            "tanh": torch.nn.Tanh
+            "tanh": torch.nn.Tanh()
         }[identifier.lower()]
     if callable(identifier):
         return identifier
@@ -51,11 +112,11 @@ class FNN(NN):
                 raise ValueError(
                     "Total number of activation functions do not match with sum of hidden layers and output layer!"
                 )
-            self.activation = list(map(get, activation))
+            self.activation = list(map(activation_get, activation))
         else:
-            self.activation = get(activation)
-        initializer = initializers.get(kernel_initializer)
-        initializer_zero = initializers.get("zeros")
+            self.activation = activation_get(activation)
+        initializer = init_get(kernel_initializer)
+        initializer_zero = init_get("zeros")
         self.regularizer = regularization
 
         self.linears = torch.nn.ModuleList()
@@ -100,9 +161,9 @@ class PFNN(NN):
 
     def __init__(self, layer_sizes, activation, kernel_initializer):
         super().__init__()
-        self.activation = get(activation)
-        initializer = initializers.get(kernel_initializer)
-        initializer_zero = initializers.get("zeros")
+        self.activation = activation_get(activation)
+        initializer = init_get(kernel_initializer)
+        initializer_zero = init_get("zeros")
 
         if len(layer_sizes) <= 1:
             raise ValueError("must specify input and output sizes")
@@ -165,6 +226,12 @@ class PFNN(NN):
         else:
             self.layers.append(make_linear(layer_sizes[-2], n_output))
 
+    def apply_feature_transform(self, transform):
+        """Compute the features by appling a transform to the network inputs, i.e.,
+        features = transform(inputs). Then, outputs = network(features).
+        """
+        self._input_transform = transform
+
     def forward(self, inputs):
         x = inputs
         if self._input_transform is not None:
@@ -178,6 +245,7 @@ class PFNN(NN):
                     x = [self.activation(f(x)) for f in layer]
             else:
                 x = self.activation(layer(x))
+                # x = torch.nn.Tanh(layer(x))
 
         # output layers
         if isinstance(x, list):

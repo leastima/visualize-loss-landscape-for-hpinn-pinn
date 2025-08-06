@@ -9,6 +9,7 @@ import h5py
 import h5_util
 import model_loader
 import os
+from pyhessian import *
 
 ################################################################################
 #                 Supporting functions for weights manipulation
@@ -222,7 +223,7 @@ def create_random_direction(net, dir_type='weights', ignore='biasbn', norm='filt
     return direction
 
 
-def setup_direction(args, dir_file, net):
+def setup_direction(args, dir_file, pde_data, model, net, net2, net3):
     """
         Setup the h5 file to store the directions.
         - xdirection, ydirection: The pertubation direction added to the mdoel.
@@ -236,21 +237,27 @@ def setup_direction(args, dir_file, net):
     os.environ["HDF5_USE_FILE_LOCKING"] = "FALSE"
     
     # Skip if the direction file already exists
-    if exists(dir_file):
-        f = h5py.File(dir_file, 'r')
-        if (args.y and 'ydirection' in f.keys()) or 'xdirection' in f.keys():
-            f.close()
-            print ("%s is already setted up" % dir_file)
-            return
-        f.close()
+    # if exists(dir_file):
+    #     f = h5py.File(dir_file, 'r')
+    #     if (args.y and 'ydirection' in f.keys()) or 'xdirection' in f.keys():
+    #         f.close()
+    #         print ("%s is already setted up" % dir_file)
+    #         return
+    #     f.close()
 
     # Create the plotting directions
+    top_eigenvectors = []
     f = h5py.File(dir_file,'w') # create file, fail if exists
+    if args.cal_way == 'eigenvectors':
+        hessian_comp = hessian(model, soft_constraint_loss, (pde_data.x, pde_data.t), device=args.cuda_id)
+        top_eigenvalue, top_eigenvectors, _ = hessian_comp.eigenvalues(top_n=2)
+
     if not args.dir_file:
         print("Setting up the plotting directions...")
-        if args.model_file2:
-            net2 = model_loader.load(args.dataset, args.model, args.model_file2)
+        if args.cal_way == 'model' and args.model_file2:
             xdirection = create_target_direction(net, net2, args.dir_type)
+        elif args.cal_way == 'eigenvectors':
+            xdirection = top_eigenvectors[0]
         else:
             xdirection = create_random_direction(net, args.dir_type, args.xignore, args.xnorm)
         h5_util.write_list(f, 'xdirection', xdirection)
@@ -258,9 +265,10 @@ def setup_direction(args, dir_file, net):
         if args.y:
             if args.same_dir:
                 ydirection = xdirection
-            elif args.model_file3:
-                net3 = model_loader.load(args.dataset, args.model, args.model_file3)
+            elif args.cal_way == 'model' and args.model_file3:
                 ydirection = create_target_direction(net, net3, args.dir_type)
+            elif args.cal_way == 'eigenvectors':
+                ydirection = top_eigenvectors[1]
             else:
                 ydirection = create_random_direction(net, args.dir_type, args.yignore, args.ynorm)
             h5_util.write_list(f, 'ydirection', ydirection)
@@ -307,7 +315,7 @@ def name_direction_file(args):
         if file3:
             assert exists(file3), "%s does not exist!" % file3
             if file1[:file1.rfind('/')] == file3[:file3.rfind('/')]:
-               dir_file += file3
+               dir_file += file3[file3.rfind('/')+1:]
             else:
                # model_file and model_file3 are under different folders
                dir_file += file3[:file3.rfind('/')] + '_' + file3[file3.rfind('/')+1:]
@@ -321,6 +329,8 @@ def name_direction_file(args):
 
     # index number
     if args.idx > 0: dir_file += '_idx=' + str(args.idx)
+
+    dir_file += '_calway=' + args.cal_way
 
     dir_file += ".h5"
 

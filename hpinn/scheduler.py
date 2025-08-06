@@ -21,7 +21,7 @@ def get_unplotted_indices(vals, xcoordinates, ycoordinates=None):
     # Select the indices of the un-recorded entries, assuming un-recorded entries
     # will be smaller than zero. In case some vals (other than loss values) are
     # negative and those indexces will be selected again and calcualted over and over.
-    inds = inds[vals.ravel() <= 0]
+    # inds = inds[vals.ravel() <= 0]
 
     # Make lists containing the x- and y-coodinates of the points to be plotted
     if ycoordinates is not None:

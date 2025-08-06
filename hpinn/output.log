@@ -1,0 +1,7 @@
+2025-04-30 13:24:59,478 - INFO - tags: ['Error u rel: ', 'Training loss: ']
+2025-04-30 13:25:34,926 - INFO - seed = 0, x = 1, y = 100, z = {'Error u rel: ': 0.001604869, 'Training loss: ': 1.659133e-07}
+2025-04-30 13:25:34,927 - INFO - z_values: {'Error u rel: ': array([[0.00160487]]), 'Training loss: ': array([[1.659133e-07]])}
+2025-04-30 13:31:37,459 - INFO - config: {'type': 'phase plot', 'name': 'hpinn_beta_nf_adam_lbfgs_periodic_final', 'model': 'hpinn', 'seed_count': 1, 'x': 'beta', 'x_region': [1], 'y': 'N_f', 'y_region': [100], 'z': ['relative_error', 'training_loss'], 'default': {'way': 'Periodic', 'pre': 1}}
+2025-04-30 13:32:12,492 - INFO - seed = 0, --beta = --N_f, 1 = 100, z = {'Error u rel: ': 0.001604869, 'Training loss: ': 1.659133e-07}
+2025-04-30 13:32:12,493 - INFO - z_values: {'Error u rel: ': array([[0.00160487]]), 'Training loss: ': array([[1.659133e-07]])}
+

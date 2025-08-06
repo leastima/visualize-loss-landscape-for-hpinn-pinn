@@ -212,28 +212,28 @@ def h5_to_vtp(surf_file, surf_name='train_loss', log=False, zmax=-1, interp=-1):
             stride_value = column_count * matrix_size
             for row_count in range(poly_size):
                 temp_index = stride_value + row_count
-                if (polycount % 2) is 0:
+                if (polycount % 2) == 0:
                     output_file.write('          ')
                 output_file.write('{} {} {} {}'.format(temp_index, (temp_index + 1), (temp_index + matrix_size + 1), (temp_index + matrix_size)))
-                if (polycount % 2) is 1:
+                if (polycount % 2) == 1:
                     output_file.write('\n')
                 else:
                     output_file.write(' ')
                 polycount += 1
-        if (polycount % 2) is 1:
+        if (polycount % 2) == 1:
             output_file.write('\n')
     output_file.write('        </DataArray>\n')
     output_file.write('        <DataArray type="Int64" Name="offsets" format="ascii" RangeMin="1" RangeMax="{}">\n'.format(number_polys))
     if (show_polys):
         for polycount in range(number_polys):
-            if (polycount % 6) is 0:
+            if (polycount % 6) == 0:
                 output_file.write('          ')
             output_file.write('{}'.format((polycount + 1) * 4))
-            if (polycount % 6) is 5:
+            if (polycount % 6) == 5:
                 output_file.write('\n')
             else:
                 output_file.write(' ')
-        if (polycount % 6) is not 5:
+        if (polycount % 6) != 5:
             output_file.write('\n')
     output_file.write('        </DataArray>\n')
     output_file.write('      </Polys>\n')
@@ -248,12 +248,12 @@ def h5_to_vtp(surf_file, surf_name='train_loss', log=False, zmax=-1, interp=-1):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Convert h5 file to XML-based VTK file that can be opened with ParaView')
-    parser.add_argument('--surf_file', '-f', default='', help='The h5 file that contains surface values')
+    parser.add_argument('--surf_file', '-f', default='../hpinn/hpinn_model/beta30.0_nf5000/model_none_30.0_5000_1.t7_model_none_30.0_5000_0.t7_weights_xignore=biasbn_xnorm=filtermodel_none_30.0_5000_2.t7_calway=eigenvectors.h5_[-1.0,1.0,11]x[-1.0,1.0,11].h5', help='The h5 file that contains surface values')
     parser.add_argument('--surf_name', default='train_loss',
 		help='The type of surface to plot: train_loss | test_loss | train_acc | test_acc ')
-    parser.add_argument('--zmax', default=-1, type=float, help='Maximum z value to map')
+    parser.add_argument('--zmax', default=10, type=float, help='Maximum z value to map')
     parser.add_argument('--interp', default=-1, type=int, help='Interpolate the surface to this resolution (1000 recommended)')
-    parser.add_argument('--log', action='store_true', default=False, help='log scale')
+    parser.add_argument('--log', action='store_true', default=True, help='log scale')
     args = parser.parse_args()
 
     h5_to_vtp(args.surf_file, args.surf_name, log=args.log, zmax=args.zmax, interp=args.interp)

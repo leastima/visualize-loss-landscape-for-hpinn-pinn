@@ -60,7 +60,7 @@ class DNN(torch.nn.Module):
 class PhysicsInformedNN_pbc():
     """PINNs (convection/diffusion/reaction) for periodic boundary conditions."""
     def __init__(self, system, X_u_train, u_train, X_f_train, bc_lb, bc_ub, layers, G, nu, beta, rho, optimizer_name, lr,
-        net, L=1, activation='tanh', loss_style='mean'):
+        net, L=1, activation='tanh', loss_style='mean', hc = 'none', alm_hc = 'bi', alm_L = 1):
 
         self.system = system
 
@@ -73,6 +73,10 @@ class PhysicsInformedNN_pbc():
         self.x_bc_ub = torch.tensor(bc_ub[:, 0:1], requires_grad=True).float().to(device)
         self.t_bc_ub = torch.tensor(bc_ub[:, 1:2], requires_grad=True).float().to(device)
         self.net = net
+
+        self.hc = hc
+        self.alm_hc = alm_hc
+        self.alm_L = alm_L
 
         if self.net == 'DNN':
             self.dnn = DNN(layers, activation).to(device)
@@ -168,20 +172,53 @@ class PhysicsInformedNN_pbc():
             u_pred_lb_x, u_pred_ub_x = self.net_b_derivatives(u_pred_lb, u_pred_ub, self.x_bc_lb, self.x_bc_ub)
         f_pred = self.net_f(self.x_f, self.t_f)
 
-        if self.loss_style == 'mean':
-            loss_u = torch.mean((self.u - u_pred) ** 2)
-            loss_b = torch.mean((u_pred_lb - u_pred_ub) ** 2)
-            if self.nu != 0:
-                loss_b += torch.mean((u_pred_lb_x - u_pred_ub_x) ** 2)
-            loss_f = torch.mean(f_pred ** 2)
-        elif self.loss_style == 'sum':
-            loss_u = torch.sum((self.u - u_pred) ** 2)
-            loss_b = torch.sum((u_pred_lb - u_pred_ub) ** 2)
-            if self.nu != 0:
-                loss_b += torch.sum((u_pred_lb_x - u_pred_ub_x) ** 2)
-            loss_f = torch.sum(f_pred ** 2)
+        if self.hc == 'none':
+            if self.loss_style == 'mean':
+                loss_u = torch.mean((self.u - u_pred) ** 2)
+                loss_b = torch.mean((u_pred_lb - u_pred_ub) ** 2)
+                if self.nu != 0:
+                    loss_b += torch.mean((u_pred_lb_x - u_pred_ub_x) ** 2)
+                loss_f = torch.mean(f_pred ** 2)
+            elif self.loss_style == 'sum':
+                loss_u = torch.sum((self.u - u_pred) ** 2)
+                loss_b = torch.sum((u_pred_lb - u_pred_ub) ** 2)
+                if self.nu != 0:
+                    loss_b += torch.sum((u_pred_lb_x - u_pred_ub_x) ** 2)
+                loss_f = torch.sum(f_pred ** 2)
+            loss = loss_u + loss_b + self.L * loss_f
+        elif self.hc == 'alm':
+            a = u_pred - self.u  # ** 2
+            b = u_pred_lb - u_pred_ub  # ** 2
+            c = f_pred  # ** 2
 
-        loss = loss_u + loss_b + self.L*loss_f
+            loss_u = torch.mean(a ** 2)
+            loss_b = torch.mean(b ** 2)
+            loss_f = torch.mean(c ** 2)
+
+            loss = 0
+            if self.loss_style == 'mean':
+                if 'i' in self.alm_hc:
+                    loss += torch.mean(self.lambda_i * a) + 0.5 * self.mu_all * torch.mean(a ** 2)
+                else:
+                    loss += torch.mean(a ** 2)
+                if 'b' in self.alm_hc:
+                    loss += torch.mean(self.lambda_b * b) + 0.5 * self.mu_all * torch.mean(b ** 2)
+                else:
+                    loss += torch.mean(b ** 2)
+                if 'f' in self.alm_hc:
+                    loss += self.alm_L * torch.mean(self.lambda_f * c) + 0.5 * self.mu_all * torch.mean(c ** 2)
+                else:
+                    loss += self.alm_L * torch.mean(c ** 2)
+            elif self.loss_style == 'sum':
+                cons = torch.cat((a.view(-1), b.view(-1), c.view(-1)), dim=0).view(-1, 1)
+                dot_product = self.lambda_all.T @ cons
+                l2_norm_square = torch.norm(cons, p=2) ** 2
+                loss = dot_product + 0.5 * self.mu_all * l2_norm_square
+
+        self.current_loss = loss_u + loss_b + self.L * loss_f
+        self.current_loss_b = loss_b
+        self.current_loss_f = loss_f
+        self.current_loss_u = loss_u
 
         if loss.requires_grad:
             loss.backward()
@@ -200,6 +237,11 @@ class PhysicsInformedNN_pbc():
             self.iter += 1
         self.best_loss = loss
         return loss
+
+    def compile(self, optimizer_name = 'LBFGS', lr=1, epoch=20000):
+        self.lr = lr
+        self.optimizer_name = optimizer_name
+        self.optimizer = choose_optimizer(self.optimizer_name, self.dnn.parameters(), self.lr)
 
     def train(self):
         self.dnn.train()

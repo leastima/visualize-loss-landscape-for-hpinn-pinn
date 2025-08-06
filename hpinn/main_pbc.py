@@ -23,7 +23,7 @@ from hessian import *
 parser = argparse.ArgumentParser(description='Characterizing/Rethinking PINNs')
 
 parser.add_argument('--system', type=str, default='convection', help='System to study.')
-parser.add_argument('--seed', type=int, default=2, help='Random initialization.')
+parser.add_argument('--seed', type=int, default=0, help='Random initialization.')
 # parser.add_argument('--collocation_seed', type=int, default=100, help='Random initialization.')
 
 parser.add_argument('--N_f', type=int, default=10000, help='Number of collocation points to sample.')
@@ -174,7 +174,8 @@ bc_ub = np.hstack((x_bc_ub, t))
 u_train = uu1 # just the initial condition
 X_u_train = xx1 # (x,t) for initial condition
 
-layers.insert(0, X_u_train.shape[-1])
+# layers.insert(0, X_u_train.shape[-1])
+layers.insert(0, X_u_train.shape[-1] + 1)
 
 ############################
 # Train the model

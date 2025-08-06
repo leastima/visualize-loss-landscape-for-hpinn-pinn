@@ -184,7 +184,7 @@ def plot_2d_eig_ratio(surf_file, val_1='min_eig', val_2='max_eig', show=False):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Plot 2D loss surface')
-    parser.add_argument('--surf_file', '-f', default='', help='The h5 file that contains surface values')
+    parser.add_argument('--surf_file', '-f', default='../hpinn/hpinn_model/beta30.0_nf5000/model_alm_30.0_5000_0.t7_model_alm_30.0_5000_1.t7_weights_xignore=biasbn_xnorm=filtermodel_alm_30.0_5000_2.t7_calway=eigenvectors.h5_[-1.0,1.0,11]x[-1.0,1.0,11].h5', help='The h5 file that contains surface values')
     parser.add_argument('--dir_file', default='', help='The h5 file that contains directions')
     parser.add_argument('--proj_file', default='', help='The h5 file that contains the projected trajectories')
     parser.add_argument('--surf_name', default='train_loss', help='The type of surface to plot')

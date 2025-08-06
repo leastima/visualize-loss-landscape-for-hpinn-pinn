@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ChangeListManager">
+    <list default="true" id="54d45396-a3c2-4466-8ae7-e209b8833c77" name="更改" comment="">
+      <change afterPath="$PROJECT_DIR$/LICENSE" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/choose_optimizer.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/dataloader.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/evaluation.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/fnn.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/h52vtp.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/h5_util.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hess_vec_prod.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hpinn_bc.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hpinn_config.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hpinn_convection.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hpinn_evaluate.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hpinn_main.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hpinn_net.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/hpinn_pde.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/main_pbc.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/mode_connectivity.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/model.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/model_loader.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/mpi4pytorch.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/net_pbc.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/net_plotter.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/pde_data_loader.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/pinn_main.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/plot_1D.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/plot_2D.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/plot_hessian_eigen.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/plot_surface.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/plot_trajectory.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/projected_cg.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/projection.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/projection_method.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/pyhessian.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/scheduler.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/sqp_data.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/sqp_optim.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/visualize_ll.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../choose_optimizer.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../cka.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../main_pbc.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../mode_connectivity.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../net_pbc.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../pyhessian/__init__.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../pyhessian/hessian.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../pyhessian/utils.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../systems_pbc.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../utils.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../visualize.py" beforeDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
+  </component>
+  <component name="ProjectColorInfo"><![CDATA[{
+  "associatedIndex": 8
+}]]></component>
+  <component name="ProjectId" id="30rmAuajUEpyiK4Iv4vyBYW6U1y" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "main",
+    "last_opened_file_path": "/Users/wangyuxin/Desktop/projects/sciml_pinns_副本/hpinn"
+  }
+}]]></component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-python-sdk-14705d77f0bb-aa17d162503b-com.jetbrains.pycharm.community.sharedIndexes.bundled-PC-243.25659.43" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="应用程序级" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="默认任务">
+      <changelist id="54d45396-a3c2-4466-8ae7-e209b8833c77" name="更改" comment="" />
+      <created>1754393926158</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1754393926158</updated>
+    </task>
+    <servers />
+  </component>
+</project>

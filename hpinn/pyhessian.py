@@ -10,6 +10,28 @@ import numpy as np
 
 ### utility functions ###
 
+def soft_constraint_loss(model):
+    return model.soft_constraint_loss()
+
+def soft_constraint_loss_f(model):
+    return model.soft_constraint_loss_f()
+
+def soft_constraint_loss_u(model):
+    return model.soft_constraint_loss_u()
+
+def soft_constraint_loss_b(model):
+    return model.soft_constraint_loss_b()
+
+def hard_constraint_loss(model):
+    return model.hard_constraint_loss()
+
+def lagrangian_loss(model):
+    return model.lagrangian_loss()
+
+def target_loss(model):
+    return model.target_loss()
+
+
 """
 Compute the inner product of two lists of tensors xs, ys.
 """
@@ -62,29 +84,29 @@ class hessian():
   - loss_comp: string indicating which component of the loss to use (will use total loss for any value other than "res", "bc", or "ic")
   - device: string indicating which CUDA device to use (where both model and data reside)
   """
-  def __init__(self, model, pred_func, loss_func, data, loss_comp=None, device='cuda'):
-    self.model = model.eval()
-    self.pred_func = pred_func
+  def __init__(self, model, loss_func, data, loss_comp=None, device='cuda'):
+    self.model = model
     self.loss_func = loss_func
     self.x, self.t = data
     self.device = device
 
     # get model parameters and gradient
-    self.model.zero_grad()
-    outputs = self.pred_func(self.x, self.t, self.model)
-    loss_res, loss_bc, loss_ic = self.loss_func(self.x, self.t, outputs)
-    if loss_comp == "res": 
-      loss = loss_res + torch.nn.MSELoss()(outputs[0] * 0, torch.zeros_like(outputs[0]))  # second term ensures all model parameters are in the graph
-    elif loss_comp == "bc": 
-      loss = loss_bc
-    elif loss_comp == "ic": 
-      loss = loss_ic
-    else: 
-      loss = loss_res + loss_bc + loss_ic
+    self.model.dnn.zero_grad()
+    # loss_res, loss_bc, loss_ic = self.loss_func(self.x, self.t, outputs)
+    # if loss_comp == "res":
+    #   loss = loss_res + torch.nn.MSELoss()(outputs[0] * 0, torch.zeros_like(outputs[0]))  # second term ensures all model parameters are in the graph
+    # elif loss_comp == "bc":
+    #   loss = loss_bc
+    # elif loss_comp == "ic":
+    #   loss = loss_ic
+    # else:
+    #   loss = loss_res + loss_bc + loss_ic
 
-    grad_tuple = torch.autograd.grad(loss, self.model.parameters(), create_graph=True)
+    loss = self.loss_func(model)
+
+    grad_tuple = torch.autograd.grad(loss, self.model.dnn.parameters(), create_graph=True)
         
-    self.params = [param for param in self.model.parameters() if param.requires_grad]
+    self.params = [param for param in self.model.dnn.parameters() if param.requires_grad]
     self.gradsH = [gradient if gradient is not None else 0.0 for gradient in grad_tuple]
 
   """
@@ -114,7 +136,7 @@ class hessian():
 
       # run Lanczos
       for i in range(num_iter):
-        self.model.zero_grad()
+        self.model.dnn.zero_grad()
         w_prime = [torch.zeros(p.size()).to(self.device) for p in self.params]
         if i == 0:
           w_prime = hessian_vector_product(self.gradsH, self.params, v)
@@ -185,7 +207,7 @@ class hessian():
         for i in range(max_num_iter):
             iter_used[computed_dim] += 1
             v = orthonormalization(v, eigenvectors)
-            self.model.zero_grad()
+            self.model.dnn.zero_grad()
 
             Hv = hessian_vector_product(self.gradsH, self.params, v)
             tmp_eigenvalue = group_product(Hv, v).cpu().item()
